@@ -20,8 +20,6 @@ let todayMs = 0;
 let demoActive = false;
 let demoStart = 0;
 let demoIdx = -1;
-let interludeOn = false;
-let lastInterludeSec = -1;
 
 function updateStatsBadge() {
   const el = $('statsBadge');
@@ -126,10 +124,10 @@ function fit() {
   const w = Math.max(lineW, trEl.scrollWidth);
   let scale = 1;
   if (w > avail) {
-    scale = Math.max(0.42, avail / w);
+    scale = Math.max(0.72, avail / w);
     main.style.setProperty('--fit', String(scale));
   }
-  // Past the 0.42 floor the line is still wider than the pane. Slide it rather
+  // Past the 0.72 floor the line is still wider than the pane. Slide it rather
   // than shrivelling the type further, which would be unreadable.
   const overflow = Math.ceil(lineW * scale - avail);
   const marquee = overflow > 2;
@@ -194,7 +192,6 @@ const DEMO_LINES = [
   { t: 0, text: '这里会显示网易云正在播放的歌词', tr: '演示模式 · 连接后自动跟随真实播放' },
   { t: 7, text: '拖动这行文字，可以把歌词条挪到屏幕任意位置' },
   { t: 14, text: '' },
-  { t: 22, text: '间奏时会像刚才那样，安静地提示下一句还有多久' },
   { t: 29, text: '颜色、字号、光晕，都能在控制面板里连续调节' },
   { t: 36, text: '现在打开面板，一键把网易云连上吧' },
   { t: 43, text: '' },
@@ -213,41 +210,6 @@ function stopDemo() {
   demoActive = false;
   demoIdx = -1;
   document.body.classList.remove('is-demo');
-  clearInterlude();
-}
-
-// --- 间奏提示 ---------------------------------------------------------------
-// Long gaps are where a desktop-lyrics strip looks broken: it either hangs on
-// the last sung line or sits blank. Show a quiet countdown to the next vocal
-// line instead. Two thresholds: 4s once the strip would otherwise be empty,
-// 8s before taking a still-displayed line away.
-function updateInterlude(L, i, t) {
-  let n = Math.max(i, -1) + 1;
-  while (n < L.length && !L[n].text) n++;
-  if (n >= L.length) { clearInterlude(); return; }
-  const cur = i >= 0 ? L[i] : null;
-  const gap = L[n].t - t;
-  const candidate = gap > 4 && (i === -1 || !cur.text || gap > 8);
-  if (!candidate) { clearInterlude(); return; }
-  if (!interludeOn) {
-    interludeOn = true;
-    document.body.classList.add('is-interlude');
-    queueHotZones();
-  }
-  const s = Math.ceil(gap);
-  if (s !== lastInterludeSec) {
-    lastInterludeSec = s;
-    $('interludeText').textContent = i === -1 ? `♪ ${s}s` : `♪ 间奏 · ${s}s`;
-  }
-}
-
-function clearInterlude() {
-  lastInterludeSec = -1;
-  if (!interludeOn) return;
-  interludeOn = false;
-  document.body.classList.remove('is-interlude');
-  $('interludeText').textContent = '';
-  queueHotZones();
 }
 
 // Idle states do not need 60fps: pause the lyric clock to a few frames a
@@ -291,11 +253,9 @@ function tick() {
         demoIdx = di;
         renderLine(DEMO_LINES, di, true);
       }
-      updateInterlude(DEMO_LINES, di, dt);
       delay = PAUSED_FRAME_MS;
     } else {
       stopDemo();
-      clearInterlude();
       if (!document.body.classList.contains('is-idle')) setIdle('等待网易云播放');
       delay = IDLE_FRAME_MS;
     }
@@ -312,7 +272,6 @@ function tick() {
     }
 
     if (!lyrics.lines.length) {
-      clearInterlude();
       const msg = lyrics.source === 'loading' ? '正在找歌词…'
         : lyrics.source === 'instrumental' ? '纯音乐，请欣赏'
           : '这首歌没有歌词';
@@ -321,7 +280,6 @@ function tick() {
     } else if (stale) {
       // Waiting for the new song's lyrics; keep the last line on screen rather
       // than blanking the strip for the length of a network round-trip.
-      clearInterlude();
       delay = net.playing ? 0 : PAUSED_FRAME_MS;
     } else {
       // While the idle layer was up the lyric block was display:none, so any
@@ -342,7 +300,6 @@ function tick() {
           renderLine(lyrics.lines, i, !first);
         }
       }
-      updateInterlude(lyrics.lines, i, t);
       delay = net.playing ? 0 : PAUSED_FRAME_MS;
     }
   }
@@ -433,7 +390,7 @@ async function init() {
 // cursor and toggles the window's hit-testing.
 function hotRects() {
   if (!cfg || cfg.clickThrough || cfg.locked) return [];
-  return [lineEl, trEl, $('idleText'), $('interludeText'), $('hud'), $('grip'), $('edgeLeft'), $('edgeRight')]
+  return [lineEl, trEl, $('idleText'), $('hud'), $('grip'), $('edgeLeft'), $('edgeRight')]
     .map(el => el.getBoundingClientRect())
     .filter(r => r.width > 0 && r.height > 0);
 }

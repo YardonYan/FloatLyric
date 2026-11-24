@@ -38,10 +38,10 @@ A scroll-story site that walks through FloatLyric's design: from "lowest possibl
 ## Screenshots
 
 <p align="center">
-  <img src="assets/demo-strip.gif" alt="Animated capture of the real strip while following: lines change one by one, interludes count down" width="80%">
+  <img src="assets/demo-strip.gif" alt="Animated capture of the real strip while following: lines change one by one" width="80%">
 </p>
 
-This is what following actually looks like: one 22px line in regular weight, dark ink grey `#3D434B`, no background, no glow, window 620 × 84 (resizable from the bottom-right grip). Lines change one by one, interludes count down, transparent areas never block the mouse.
+This is what following actually looks like: one 22px line in regular weight, dark ink grey `#3D434B`, no background, no glow, window 620 × 84 (resizable from the bottom-right grip). Lines change one by one, transparent areas never block the mouse.
 
 <p align="center">
   <img src="assets/screenshot-overlay.png" alt="The lyric strip with background and progress bar enabled" width="62%">
@@ -61,7 +61,7 @@ Both are real runtime screenshots: the first shows the strip with its background
 | Lyrics and translation | NetEase endpoint first, lrclib.net fallback; auto search, translation line, instrumental placeholder, manual re-source and `.lrc` import |
 | Appearance | Eyedropper blending, OKLCH lightness, six style presets, size and weight, background density and glow — all continuously adjustable |
 | Window behaviour | Drag the text to move, click-through transparency, edge resize, lock, tray park, auto pull-back on display changes |
-| Thoughtful touches | First-run wizard, demo mode while disconnected, automatic interlude countdown |
+| Thoughtful touches | First-run wizard, demo mode while disconnected |
 | Listening stats | Today/week/month duration and plays, hour-of-day distribution, top songs, Markdown/CSV export, stored locally only |
 | Extras | Launch at login, configurable shortcuts, 80-song lyric cache, optional diagnostics logging |
 

@@ -80,6 +80,15 @@ html, body {
   width: 100%;
 }
 
+/* The fit scale is a registered <number> so the font-size driven by --fit
+   animates smoothly when a long line shrinks, instead of snapping to a
+   suddenly tiny size. */
+@property --fit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 .line {
   position: relative;
   font-size: calc(var(--fs) * var(--fit, 1));
@@ -92,7 +101,7 @@ html, body {
   white-space: nowrap;
   max-width: 100%;
   text-shadow: var(--halo);
-  transition: color .18s linear, opacity .2s linear;
+  transition: color .18s linear, opacity .2s linear, --fit .28s ease;
   opacity: var(--text-opacity, 1);
   /* Only the glyph box is a mouse target, and it is also the drag handle. */
   pointer-events: auto;
@@ -187,11 +196,6 @@ body:not(.show-ctx) .ctx { display: none; }
 
 body.is-idle #idle { display: flex; }
 body.is-idle .lyric { display: none; }
-
-/* Instrumental gaps: a quiet countdown to the next vocal line, replacing a
-   strip that would otherwise hang on the last sung line or sit empty. */
-body.is-interlude #interlude { display: flex; }
-body.is-interlude .lyric { display: none; }
 
 /* Demo lyrics run only while disconnected, so the (stale) progress bar has
    nothing to say there. */

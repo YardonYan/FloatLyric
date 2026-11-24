@@ -70,10 +70,6 @@
   </text>
 
   <rect x="656" y="174" width="176" height="18" rx="9" fill="#FFFFFF" stroke="#3D5AA8" stroke-opacity="0.45"/>
-  <text x="666" y="187" font-size="10" fill="#3D5AA8">♪ 间奏 · 8s
-    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.42;0.5;0.92;1" dur="8s" repeatCount="indefinite"/>
-  </text>
-  <text x="760" y="187" font-size="9.5" fill="#5A6678">间奏自动倒计时</text>
 
   <rect x="656" y="208" width="150" height="9" rx="4.5" fill="#E3E8EF"/>
   <rect x="656" y="230" width="172" height="9" rx="4.5" fill="#E3E8EF"/>
@@ -81,7 +77,7 @@
   <text x="656" y="286" font-size="10.5" fill="#5A6678">透明处点击穿透 · 拖文字移动</text>
 
   <text x="652" y="318" font-size="13.5" font-weight="600" fill="#243044">歌词落进工作界面</text>
-  <text x="652" y="338" font-size="12" fill="#5A6678">精确同步，间奏自动倒计时</text>
+  <text x="652" y="338" font-size="12" fill="#5A6678">精确同步</text>
 
   <!-- ===== card 4: make it yours ===== -->
   <rect x="920" y="36" width="236" height="330" rx="14" fill="#FFFFFF" stroke="#D9E0EA" stroke-width="1.5"/>
