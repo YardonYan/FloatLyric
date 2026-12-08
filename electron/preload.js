@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('fl', {
   overlay: {
     bounds: b => ipcRenderer.invoke('overlay:bounds', b),
     center: () => ipcRenderer.invoke('overlay:center'),
+    recenter: () => ipcRenderer.invoke('overlay:recenter'),
     setHotZones: zones => ipcRenderer.send('overlay:hot-zones', zones),
     toggle: () => ipcRenderer.invoke('overlay:toggle'),
     show: () => ipcRenderer.invoke('overlay:show')

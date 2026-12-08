@@ -60,7 +60,7 @@ Both are real runtime screenshots: the first shows the strip with its background
 | Playback sync | Prefers a direct NetEase connection (a read every 100 ms, slower when paused); otherwise follows any player through the Windows system media interface, switching back automatically |
 | Lyrics and translation | NetEase endpoint first, lrclib.net fallback; auto search, translation line, instrumental placeholder, manual re-source and `.lrc` import |
 | Appearance | Eyedropper blending, OKLCH lightness, six style presets, size and weight, background density and glow — all continuously adjustable |
-| Window behaviour | Drag the text to move, click-through transparency, edge resize, lock, tray park, auto pull-back on display changes |
+| Window behaviour | Centre on launch, drag the text to move, click-through transparency, edge resize, lock, tray park, auto pull-back on display changes |
 | Thoughtful touches | First-run wizard, demo mode while disconnected |
 | Listening stats | Today/week/month duration and plays, hour-of-day distribution, top songs, Markdown/CSV export, stored locally only |
 | Extras | Launch at login, configurable shortcuts, 80-song lyric cache, optional diagnostics logging |

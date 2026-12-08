@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const settings = require('./settings');
 const { NcmBridge, isNcmRunning, isPortOpen } = require('./ncm');
 const { SmtcSource } = require('./smtc');
+const { launchBounds } = require('./launch');
 const { fetchLyrics, parseLrc, clean, neteaseSearch, neteaseLyric } = require('./lyrics');
 const { putLyric, touchLyric } = require('./lyric-cache');
 const eyedropper = require('./eyedropper');
@@ -344,11 +345,9 @@ function createOverlay() {
   const s = settings.get();
   const display = screen.getPrimaryDisplay();
   const width = 620, height = 84;
-  const bounds = s.overlayBounds || {
-    x: Math.round(display.workArea.x + (display.workArea.width - width) / 2),
-    y: Math.round(display.workArea.y + display.workArea.height - height - 96),
-    width, height
-  };
+  // 启动居中 (default): the strip opens in the middle of the screen so it is
+  // always easy to find, regardless of where it was dragged last session.
+  const bounds = launchBounds(display, s.overlayBounds, s.launchCenter, width, height);
 
   overlay = new BrowserWindow({
     ...bounds,
@@ -386,8 +385,20 @@ function createOverlay() {
 
 function persistOverlay() {
   if (!overlay || overlay.isDestroyed()) return;
+  const s = settings.get();
   const b = overlay.getBounds();
-  settings.set({ overlayBounds: b });
+  if (s.launchCenter) {
+    // The position returns to the centre on every launch, so only the size
+    // is a preference worth keeping; the stored anchor stays untouched.
+    const prev = s.overlayBounds;
+    settings.set({ overlayBounds: {
+      x: Number.isFinite(prev?.x) ? prev.x : b.x,
+      y: Number.isFinite(prev?.y) ? prev.y : b.y,
+      width: b.width, height: b.height
+    } });
+  } else {
+    settings.set({ overlayBounds: b });
+  }
   // Keep the panel's width/height fields in sync while the edge is dragged.
   for (const w of [panel, picker]) {
     if (w && !w.isDestroyed()) w.webContents.send('overlay:boundsChanged', b);
@@ -774,6 +785,21 @@ function registerIpc() {
     overlay.setBounds({
       x: Math.round(wa.x + (wa.width - b.width) / 2),
       y: Math.round(wa.y + wa.height - b.height - 90),
+      width: b.width,
+      height: b.height
+    });
+    persistOverlay();
+    return overlay.getBounds();
+  });
+  // 启动居中 was just switched on from the panel: jump the strip to the
+  // centre right away so the user can actually find it.
+  ipcMain.handle('overlay:recenter', () => {
+    if (!overlay || overlay.isDestroyed()) return null;
+    const b = overlay.getBounds();
+    const wa = screen.getPrimaryDisplay().workArea;
+    overlay.setBounds({
+      x: Math.round(wa.x + (wa.width - b.width) / 2),
+      y: Math.round(wa.y + (wa.height - b.height) / 2),
       width: b.width,
       height: b.height
     });

@@ -71,6 +71,7 @@ function syncControls() {
   $('showProgressBar').checked = cfg.showProgressBar !== false;
   $('locked').checked = !!cfg.locked;
   $('clickThrough').checked = !!cfg.clickThrough;
+  $('launchCenter').checked = cfg.launchCenter !== false;
   $('autoLaunch').checked = !!cfg.autoLaunch;
   $('showStatsBadge').checked = !!cfg.showStatsBadge;
   $('demoEnabled').checked = cfg.demoEnabled !== false;
@@ -465,8 +466,13 @@ async function init() {
   $('fontFamily').onchange = e => set({ fontFamily: e.target.value });
   $('fontWeight').onchange = e => set({ fontWeight: +e.target.value });
 
-  for (const [id, key] of [['showTranslation', 'showTranslation'], ['showContext', 'showContext'], ['showProgressBar', 'showProgressBar'], ['locked', 'locked'], ['clickThrough', 'clickThrough'], ['autoLaunch', 'autoLaunch'], ['showStatsBadge', 'showStatsBadge'], ['demoEnabled', 'demoEnabled'], ['smtcFallback', 'smtcFallback'], ['diagnostics', 'diagnostics']]) {
-    $(id).onchange = e => set({ [key]: e.target.checked });
+  for (const [id, key] of [['showTranslation', 'showTranslation'], ['showContext', 'showContext'], ['showProgressBar', 'showProgressBar'], ['locked', 'locked'], ['clickThrough', 'clickThrough'], ['launchCenter', 'launchCenter'], ['autoLaunch', 'autoLaunch'], ['showStatsBadge', 'showStatsBadge'], ['demoEnabled', 'demoEnabled'], ['smtcFallback', 'smtcFallback'], ['diagnostics', 'diagnostics']]) {
+    $(id).onchange = e => {
+      set({ [key]: e.target.checked });
+      // Turning 启动居中 on moves the strip to the centre immediately — the
+      // whole point of the option is "open somewhere I can find it".
+      if (key === 'launchCenter' && e.target.checked) window.fl.overlay.recenter();
+    };
   }
 
   $('closeAction').onchange = e => set({ closeAction: e.target.value });

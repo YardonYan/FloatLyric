@@ -22,6 +22,7 @@ const DEFAULTS = {
   offsetMs: 0,
   locked: false,
   clickThrough: false,
+  launchCenter: true,
   showProgressBar: false,
   autoLaunch: false,
   closeAction: 'tray',

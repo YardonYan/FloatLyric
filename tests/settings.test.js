@@ -54,3 +54,8 @@ test('v2.0 defaults appear for files that predate them', () => {
   assert.equal(data.smtcFallback, true);
   assert.equal(data.stylePreset, '');
 });
+
+test('v2.1 defaults appear for files that predate them', () => {
+  const data = mergeSettings({});
+  assert.equal(data.launchCenter, true);
+});
