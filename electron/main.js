@@ -68,8 +68,11 @@ function boot() {
       registerShortcuts();
       // Displays can change between runs; pull any window that ended up off-screen.
       rescueOffScreen();
-      screen.on('display-removed', rescueOffScreen);
-      screen.on('display-metrics-changed', rescueOffScreen);
+      screen.on('display-removed', () => { rescueOffScreen(); keepOnTop(); });
+      screen.on('display-metrics-changed', () => { rescueOffScreen(); keepOnTop(); });
+      // Backstop: the taskbar and other topmost windows can bury the strip at
+      // any time, not only around display events.
+      setInterval(keepOnTop, 10000);
 
       bridge = new NcmBridge(settings.get().cdpPort);
       wireBridge();
@@ -374,7 +377,15 @@ function createOverlay() {
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   overlay.loadFile(R('overlay', 'index.html'));
   attach(overlay, 'overlay');
-  overlay.on('moved', persistOverlay);
+  // A drag that ends over the taskbar area is the exact case where the strip
+  // can end up buried; re-assert topmost once the drag settles instead of on
+  // every intermediate move.
+  let movedTimer = null;
+  overlay.on('moved', () => {
+    persistOverlay();
+    if (movedTimer) clearTimeout(movedTimer);
+    movedTimer = setTimeout(keepOnTop, 300);
+  });
   overlay.on('resized', persistOverlay);
   overlay.on('closed', () => { overlay = null; });
   // The strip is mostly empty space. Start in pass-through mode; the renderer
@@ -479,6 +490,16 @@ function rescueOffScreen() {
   if (statsWin && !statsWin.isDestroyed() && !centerOnAnyDisplay(statsWin.getBounds())) {
     statsWin.center();
   }
+}
+
+// The Windows taskbar is itself a topmost window. With the strip parked over
+// it, merely clicking the taskbar (or any other topmost window) pushes the
+// strip beneath it — the lyrics "vanish" even though the window is still
+// there and on-screen. Re-asserting the screen-saver level raises the strip
+// back to the top of the topmost band without moving it or stealing focus.
+function keepOnTop() {
+  if (!overlay || overlay.isDestroyed() || !overlay.isVisible()) return;
+  overlay.setAlwaysOnTop(true, 'screen-saver');
 }
 
 function broadcastToday() {
