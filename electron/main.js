@@ -40,7 +40,10 @@ let statsTimer = null;
 let statsWin = null;
 
 // Phases where nothing is in flight and a probe is worth trying again.
-const AUTO_PHASES = new Set(['idle', 'not-running', 'needs-restart', 'port-busy', 'error']);
+  // 'reconnecting' MUST be here: the disconnected handler puts us in that
+  // phase, and without it autoRetry bails out every 2s forever — a NetEase
+  // restart (or any CDP drop) would leave the strip in demo mode for good.
+  const AUTO_PHASES = new Set(['idle', 'not-running', 'needs-restart', 'port-busy', 'error', 'reconnecting']);
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
